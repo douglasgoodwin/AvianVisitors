@@ -16,6 +16,12 @@ services=(chart_viewer.service
   birdnet_stats.service)
 
 for i in  "${services[@]}";do
+  # The low-memory profile leaves the optional viewers disabled; a restart
+  # must not bring them back.
+  if [ -e /etc/birdnet/low-memory-profile ] \
+    && [ "$(systemctl is-enabled "${i}" 2>/dev/null)" = disabled ]; then
+    continue
+  fi
   sudo systemctl restart "${i}"
 done
 

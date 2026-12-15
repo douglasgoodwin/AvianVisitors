@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birds</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1 id="title">Birds</h1>
+  <nav class="dates" aria-label="Day">
+    <button id="prev" type="button" aria-label="Previous day">Earlier</button>
+    <span id="date" class="date"></span>
+    <button id="next" type="button" aria-label="Next day">Later</button>
+    <button id="today" type="button">Today</button>
+  </nav>
+</header>
+
+<main>
+  <section class="figures" aria-label="Summary">
+    <div class="figure"><span class="label">Detections</span><span class="value" id="f-day">–</span><span class="note" id="f-day-note"></span></div>
+    <div class="figure"><span class="label">Species</span><span class="value" id="f-species">–</span><span class="note" id="f-species-note"></span></div>
+    <div class="figure"><span class="label">Species, all time</span><span class="value" id="f-all">–</span><span class="note" id="f-all-note"></span></div>
+    <div class="figure wide"><span class="label">Last heard</span><span class="value small" id="f-last">–</span><span class="note" id="f-last-note"></span></div>
+  </section>
+
+  <section>
+    <h2>By hour</h2>
+    <div class="chart" id="hours"></div>
+  </section>
+
+  <section>
+    <h2>Species <span class="count" id="species-count"></span></h2>
+    <table id="species">
+      <thead><tr>
+        <th scope="col">Name</th>
+        <th scope="col" class="num">Count</th>
+        <th scope="col" class="num">First</th>
+        <th scope="col" class="num">Last</th>
+        <th scope="col" class="num">Best match</th>
+        <th scope="col" class="strip-head">00 – 24 h</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="empty" id="species-empty" hidden>Nothing heard on this day.</p>
+  </section>
+
+  <section class="split">
+    <div>
+      <h2>Most recent</h2>
+      <table id="recent"><tbody></tbody></table>
+    </div>
+    <div>
+      <h2>Last 30 days</h2>
+      <div class="chart" id="days"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Life list <button id="lifelist-toggle" type="button" class="link">Show</button></h2>
+    <table id="lifelist" hidden>
+      <thead><tr>
+        <th scope="col">Name</th>
+        <th scope="col" class="num">Detections</th>
+        <th scope="col" class="num">First heard</th>
+        <th scope="col" class="num">Last heard</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+
+<footer><span id="status"></span></footer>
+<div id="tip" class="tip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

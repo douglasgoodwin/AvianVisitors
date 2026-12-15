@@ -44,7 +44,17 @@ timezone_temp=$(mktemp)
 printf '%s\n' "$CURRENT_TIMEZONE" >"$timezone_temp"
 sudo install -o root -g root -m 0644 "$timezone_temp" /etc/timezone
 rm -f -- "$timezone_temp"
+# 512 MB boards (Zero 2 W): swap, WiFi power save, lighter settings. This runs
+# before the services are installed so they can read the profile marker.
+LOW_MEMORY_PROFILE=0
+if ./low_memory_profile.sh wanted; then
+  LOW_MEMORY_PROFILE=1
+  ./low_memory_profile.sh pre || exit 1
+fi
 sudo -E HOME=$HOME USER=$USER ./install_services.sh || exit 1
+if [ "$LOW_MEMORY_PROFILE" = 1 ]; then
+  ./low_memory_profile.sh post || exit 1
+fi
 source /etc/birdnet/birdnet.conf
 
 install_birdnet() {

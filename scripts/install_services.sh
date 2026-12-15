@@ -14,6 +14,18 @@ export HOME=$HOME
 
 export PYTHON_VIRTUAL_ENV="$HOME/BirdNET-Pi/birdnet/bin/python3"
 
+# Optional web extras. On a low-memory station (marker written by
+# low_memory_profile.sh) they are installed but left disabled, as the
+# BirdNET-Pi guide for the Zero 2 W recommends.
+enable_optional_unit() {
+  if [ -e /etc/birdnet/low-memory-profile ]; then
+    systemctl disable "$1" >/dev/null 2>&1 || true
+    echo "Low-memory profile: leaving $1 disabled"
+    return 0
+  fi
+  systemctl enable "$1"
+}
+
 install_depends() {
   apt install -y debian-keyring debian-archive-keyring apt-transport-https
   curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo gpg --yes --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
@@ -398,7 +410,7 @@ ExecStart=$HOME/BirdNET-Pi/birdnet/bin/streamlit run $HOME/BirdNET-Pi/scripts/pl
 WantedBy=multi-user.target
 EOF
   ln -sf $HOME/BirdNET-Pi/templates/birdnet_stats.service /usr/lib/systemd/system
-  systemctl enable birdnet_stats.service
+  enable_optional_unit birdnet_stats.service
 }
 
 install_spectrogram_service() {
@@ -415,7 +427,7 @@ ExecStart=/usr/local/bin/spectrogram.sh
 WantedBy=multi-user.target
 EOF
   ln -sf $HOME/BirdNET-Pi/templates/spectrogram_viewer.service /usr/lib/systemd/system
-  systemctl enable spectrogram_viewer.service
+  enable_optional_unit spectrogram_viewer.service
 }
 
 install_chart_viewer_service() {
@@ -433,7 +445,7 @@ ExecStart=$PYTHON_VIRTUAL_ENV /usr/local/bin/daily_plot.py --daemon --sleep 2
 WantedBy=multi-user.target
 EOF
   ln -sf $HOME/BirdNET-Pi/templates/chart_viewer.service /usr/lib/systemd/system
-  systemctl enable chart_viewer.service
+  enable_optional_unit chart_viewer.service
 }
 
 install_gotty_logs() {
@@ -455,7 +467,7 @@ ExecStart=/usr/local/bin/gotty --address localhost -p 8080 --path log --title-fo
 WantedBy=multi-user.target
 EOF
   ln -sf $HOME/BirdNET-Pi/templates/birdnet_log.service /usr/lib/systemd/system
-  systemctl enable birdnet_log.service
+  enable_optional_unit birdnet_log.service
   cat << EOF > $HOME/BirdNET-Pi/templates/web_terminal.service
 [Unit]
 Description=BirdNET-Pi Web Terminal
@@ -470,7 +482,7 @@ ExecStart=/usr/local/bin/gotty --address localhost -w -p 8888 --path terminal --
 WantedBy=multi-user.target
 EOF
   ln -sf $HOME/BirdNET-Pi/templates/web_terminal.service /usr/lib/systemd/system
-  systemctl enable web_terminal.service
+  enable_optional_unit web_terminal.service
 }
 
 configure_caddy_php() {
@@ -518,7 +530,7 @@ ExecStart=/usr/local/bin/livestream.sh
 WantedBy=multi-user.target
 EOF
   ln -sf $HOME/BirdNET-Pi/templates/livestream.service /usr/lib/systemd/system
-  systemctl enable livestream.service
+  enable_optional_unit livestream.service
 }
 
 install_cron_template() {
