@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Send new BirdNET-Pi detections to the remote monitor.
 
-Runs once and exits; a systemd timer calls it every minute. Standard library
+Runs once and exits; a systemd timer calls it every five minutes. Standard library
 only, and the database is opened read-only, so it costs the Pi almost nothing.
 
 Sent per detection: date, time, scientific name, common name, confidence.

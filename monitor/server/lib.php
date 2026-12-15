@@ -46,6 +46,15 @@ function monitor_db(): PDO {
     return $db;
 }
 
+// The station whose detections the pages show: the one named in config.php,
+// otherwise whichever station reported most recently.
+function monitor_station(PDO $db): string {
+    $config = monitor_config();
+    if (!empty($config['station'])) return (string)$config['station'];
+    $name = $db->query('SELECT station FROM stations ORDER BY last_push DESC LIMIT 1')->fetchColumn();
+    return $name === false ? '' : (string)$name;
+}
+
 function monitor_json(array $payload, int $status = 200): never {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');

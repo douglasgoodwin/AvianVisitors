@@ -9,8 +9,10 @@ $config = monitor_config();
 $db = monitor_db();
 header('Cache-Control: public, max-age=20');
 
-$station = $db->query('SELECT station, last_push FROM stations ORDER BY last_push DESC LIMIT 1')->fetch();
-$name = $station['station'] ?? '';
+$name = monitor_station($db);
+$station = $db->prepare('SELECT last_push FROM stations WHERE station = ?');
+$station->execute([$name]);
+$station = $station->fetch() ?: [];
 $today = date('Y-m-d');
 $view = $_GET['view'] ?? 'summary';
 

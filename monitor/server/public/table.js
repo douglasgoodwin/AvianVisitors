@@ -177,7 +177,7 @@
       if (!data.ok) throw new Error(data.error || 'unavailable');
       render(data);
       if (history.replaceState) {
-        history.replaceState(null, '', data.date === data.today ? location.pathname : '?date=' + data.date);
+        history.replaceState(null, '', data.date === data.today ? location.pathname : location.pathname + '?date=' + data.date);
       }
     }).catch(function () {
       $('status').textContent = 'The monitor could not be reached. Retrying.';
