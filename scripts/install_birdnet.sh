@@ -44,6 +44,13 @@ timezone_temp=$(mktemp)
 printf '%s\n' "$CURRENT_TIMEZONE" >"$timezone_temp"
 sudo install -o root -g root -m 0644 "$timezone_temp" /etc/timezone
 rm -f -- "$timezone_temp"
+# Species this station should keep even though BirdNET's location model does
+# not expect them here (one "Scientific name_Common name" per line). The live
+# list is not tracked by git, so a first install seeds it from the checkout.
+if [ -f "$my_dir/zero2w/station_whitelist.txt" ] && [ ! -e "$my_dir/whitelist_species_list.txt" ]; then
+  cp "$my_dir/zero2w/station_whitelist.txt" "$my_dir/whitelist_species_list.txt"
+fi
+
 # 512 MB boards (Zero 2 W): swap, WiFi power save, lighter settings. This runs
 # before the services are installed so they can read the profile marker.
 LOW_MEMORY_PROFILE=0
