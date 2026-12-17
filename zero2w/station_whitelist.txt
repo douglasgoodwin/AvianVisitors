@@ -1,2 +1,5 @@
 Pycnonotus jocosus_Red-whiskered Bulbul
 Amazona viridigenalis_Red-crowned Parrot
+Tyto alba_Barn Owl
+Megascops kennicottii_Western Screech-Owl
+Phalaenoptilus nuttallii_Common Poorwill
