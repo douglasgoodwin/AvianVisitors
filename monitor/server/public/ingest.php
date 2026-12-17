@@ -57,7 +57,7 @@ if (isset($data['resync'])) {
         }
         $clean[] = $row;
     }
-    $stored = monitor_replace_day($db, $station, $date, $clean);
+    $stored = monitor_replace_day($db, $station, $date, $clean, true);
 } else {
     $rows = $data['rows'] ?? [];
     $counts = $data['day_counts'] ?? [];
@@ -82,7 +82,8 @@ if (isset($data['resync'])) {
         $insert->execute([$station, $row['id'], $row['date'], $row['time'], $row['sci'], $row['com'], $row['conf']]);
         $stored++;
     }
-    $count = $db->prepare('SELECT COUNT(*) FROM detections WHERE station = ? AND date = ?');
+    // Compare only what the Pi itself sent; hand-imported rows are not its to count.
+    $count = $db->prepare('SELECT COUNT(*) FROM detections WHERE station = ? AND date = ? AND src_id IS NOT NULL');
     foreach ($counts as $date => $expected) {
         if (!monitor_valid_date($date) || !is_int($expected) || $expected < 0) {
             monitor_fail(400, 'invalid day_counts');

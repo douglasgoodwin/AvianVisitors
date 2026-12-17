@@ -131,4 +131,6 @@ monitor at the next send, for anything in the past seven days.
 sudo -u www-data php bin/import_csv.php detections-2026-12-25.csv
 ```
 
-Each day in the file replaces what is stored for that day.
+Each day in the file replaces what was imported earlier for that day.
+Detections sent by the Pi are kept separately and are never removed by an
+import, nor imports by the Pi.

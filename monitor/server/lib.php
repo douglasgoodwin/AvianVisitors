@@ -91,14 +91,28 @@ function monitor_clean_row(array $row): ?array {
     return ['id' => $id, 'date' => $date, 'time' => $time, 'sci' => $sci, 'com' => $com, 'conf' => (float)$conf];
 }
 
-// Replace everything stored for one station and day with the given rows.
-function monitor_replace_day(PDO $db, string $station, string $date, array $rows): int {
-    $delete = $db->prepare('DELETE FROM detections WHERE station = ? AND date = ?');
+// Replace one station's day with the given rows, within one source only.
+// Rows sent by the Pi carry its row id (src_id); rows loaded from a CSV do not.
+// The two are kept apart so that the Pi's own bookkeeping never removes
+// detections that were imported by hand, and a re-import never removes the Pi's.
+function monitor_replace_day(PDO $db, string $station, string $date, array $rows, bool $fromStation): int {
+    $delete = $db->prepare('DELETE FROM detections WHERE station = ? AND date = ? AND src_id IS '
+        . ($fromStation ? 'NOT NULL' : 'NULL'));
     $delete->execute([$station, $date]);
     $insert = $db->prepare('INSERT OR REPLACE INTO detections (station, src_id, date, time, sci, com, conf)
         VALUES (?, ?, ?, ?, ?, ?, ?)');
+    // An imported row that the Pi has already sent (same moment, same species)
+    // is skipped, so loading the Pi's own export does not double its birds.
+    $known = $db->prepare('SELECT 1 FROM detections WHERE station = ? AND date = ? AND time = ? AND sci = ?
+        AND src_id IS NOT NULL LIMIT 1');
+    $stored = 0;
     foreach ($rows as $row) {
-        $insert->execute([$station, $row['id'], $date, $row['time'], $row['sci'], $row['com'], $row['conf']]);
+        if (!$fromStation) {
+            $known->execute([$station, $date, $row['time'], $row['sci']]);
+            if ($known->fetchColumn() !== false) continue;
+        }
+        $insert->execute([$station, $fromStation ? $row['id'] : null, $date, $row['time'], $row['sci'], $row['com'], $row['conf']]);
+        $stored++;
     }
-    return count($rows);
+    return $stored;
 }

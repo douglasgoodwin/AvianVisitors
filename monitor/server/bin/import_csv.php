@@ -5,7 +5,8 @@
 //
 //   php bin/import_csv.php detections-2026-12-25.csv [station]
 //
-// Every day present in the file replaces what is stored for that day.
+// Every day present in the file replaces what was imported earlier for that
+// day. Detections sent by the Pi itself are left alone.
 declare(strict_types=1);
 require dirname(__DIR__) . '/lib.php';
 
@@ -45,7 +46,7 @@ $db = monitor_db();
 $db->beginTransaction();
 $stored = 0;
 foreach ($days as $date => $rows) {
-    $stored += monitor_replace_day($db, $station, $date, $rows);
+    $stored += monitor_replace_day($db, $station, $date, $rows, false);
 }
 $db->prepare('INSERT OR IGNORE INTO stations (station, last_push) VALUES (?, ?)')
     ->execute([$station, gmdate('Y-m-d\TH:i:s\Z')]);
