@@ -49,9 +49,47 @@ To bring one extra back: `sudo systemctl enable --now chart_viewer.service`
 
 ## Updating
 
-Do not use Tools -> Pull latest on this station: it expects an unmodified
-official release. There is no update path from the Mac yet; a station
-installed this way stays on the version you installed.
+The Pi updates from your fork, one commit at a time. Push first; the Pi can
+only fetch what is on GitHub.
+
+On the Pi, as the station user (not root):
+
+```
+cd ~/BirdNET-Pi
+git fetch --depth 1 origin zero2w
+git diff --stat HEAD origin/zero2w
+```
+
+The last command lists what will change. The first run after an install can
+take a minute or two while git indexes the illustrations. If the list looks
+right:
+
+```
+git reset --hard origin/zero2w
+sudo systemctl restart birdnet_recording birdnet_analysis
+```
+
+`reset --hard` discards edits made on the Pi to files the repository tracks.
+Settings, the detections database, recordings, and the species lists are not
+tracked and are left alone.
+
+A station installed before this section was written still points at the
+original project. Repoint it once:
+
+```
+git -C ~/BirdNET-Pi remote set-url origin https://github.com/douglasgoodwin/AvianVisitors.git
+```
+
+Two kinds of change need one more step, because the Pi runs installed copies:
+
+- `monitor/pi/monitor_push.py`:
+  `sudo install -m 0755 ~/BirdNET-Pi/monitor/pi/monitor_push.py /usr/local/bin/avian-monitor-push`
+- Service definitions or the root helpers under `/usr/local/sbin`: reinstall
+  from the Mac instead.
+
+Do not use Tools -> Pull latest. It expects an unmodified official release
+and now stops at once because the station points at a fork. Leave the weekly
+`update_birdnet.sh` line in `/etc/crontab` commented out.
 
 ## Remote monitor
 

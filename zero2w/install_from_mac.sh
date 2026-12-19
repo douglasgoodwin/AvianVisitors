@@ -10,7 +10,9 @@
 
 set -euo pipefail
 
-OFFICIAL_ORIGIN=https://github.com/Twarner491/AvianVisitors.git
+# Where the Pi fetches later updates from (README, "Updating"). Override with
+# STATION_ORIGIN=<url> for another fork.
+STATION_ORIGIN=${STATION_ORIGIN:-https://github.com/douglasgoodwin/AvianVisitors.git}
 
 follow_only=0
 if [ "${1:-}" = --follow ]; then follow_only=1; shift; fi
@@ -62,7 +64,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 echo "Preparing $branch @ $(git -C "$repo" rev-parse --short HEAD)"
 git clone --quiet --depth 1 --branch "$branch" "file://$repo" "$work/BirdNET-Pi"
-git -C "$work/BirdNET-Pi" remote set-url origin "$OFFICIAL_ORIGIN"
+git -C "$work/BirdNET-Pi" remote set-url origin "$STATION_ORIGIN"
 
 echo "Copying to $target (about 1.2 GB, slow over the Zero's WiFi)"
 rsync -a --partial "$work/BirdNET-Pi/" "$target:BirdNET-Pi/"
