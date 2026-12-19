@@ -134,3 +134,18 @@ sudo -u www-data php bin/import_csv.php detections-2026-12-25.csv
 Each day in the file replaces what was imported earlier for that day.
 Detections sent by the Pi are kept separately and are never removed by an
 import, nor imports by the Pi.
+
+## The admin menu
+
+The collage's "menu" button opens an admin password box. On the Pi that
+unlocks settings; on this site nothing is behind it. `public/site.css` hides
+the menu and shows the author's credit in the page corner instead. NGINX adds
+the stylesheet to the page, so the shared frontend stays unchanged. In the
+site's `server { }` block:
+
+```
+sub_filter '</head>' '<link rel="stylesheet" href="/site.css"></head>';
+sub_filter_once on;
+```
+
+Then `sudo nginx -t && sudo systemctl reload nginx`.

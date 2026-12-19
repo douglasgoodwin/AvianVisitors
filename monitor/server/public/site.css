@@ -1,0 +1,18 @@
+/* Public monitor only. This site has no admin behind it, so the collage's
+   menu (a password box and nothing else here) is hidden. The menu also held
+   the author's credit, which moves to the corner of the page.
+   NGINX adds this file to the collage page; see nginx.example.conf. */
+.menu-shell { display: none !important; }
+
+body:has(.menu-shell)::after {
+  content: "built by teddy \00B7  github.com/Twarner491/AvianVisitors";
+  position: fixed;
+  right: 14px;
+  bottom: 8px;
+  z-index: 1;
+  font: 10px/1.2 ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: 0.04em;
+  color: var(--ink, #1a1814);
+  opacity: 0.5;
+  pointer-events: none;
+}
