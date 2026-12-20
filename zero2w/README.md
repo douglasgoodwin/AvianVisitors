@@ -91,6 +91,66 @@ Do not use Tools -> Pull latest. It expects an unmodified official release
 and now stops at once because the station points at a fork. Leave the weekly
 `update_birdnet.sh` line in `/etc/crontab` commented out.
 
+## Station guard
+
+The Zero 2 W has WiFi and nothing else. If the WiFi chip or the analysis
+hangs, the station is unreachable until someone pulls the plug.
+`zero2w/station_guard.sh` checks every two minutes and recovers it:
+
+| Check | After 3 failed checks | After 5 (about 10 minutes) |
+|---|---|---|
+| The router answers a ping | restart NetworkManager | reboot |
+| Recordings waiting for analysis: 20 or more, and not going down | restart the analysis | reboot |
+
+It never reboots more than three times in a row. After that it only logs
+until both checks pass again, so a router that is off overnight costs three
+short restarts. Unanalysed recordings stay on the card across a reboot.
+
+Install on the Pi:
+
+```
+sudo install -m 0755 ~/BirdNET-Pi/zero2w/station_guard.sh /usr/local/sbin/station-guard
+
+sudo tee /etc/systemd/system/station-guard.service >/dev/null <<'EOF'
+[Unit]
+Description=Restart the station if WiFi or the analysis has hung
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/station-guard
+EOF
+
+sudo tee /etc/systemd/system/station-guard.timer >/dev/null <<'EOF'
+[Unit]
+Description=Check the station every two minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=2min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target
+EOF
+```
+
+See what it would do, without acting:
+
+```
+sudo GUARD_DRY_RUN=1 /usr/local/sbin/station-guard
+```
+
+Switch it on:
+
+```
+sudo systemctl daemon-reload
+sudo systemctl enable --now station-guard.timer
+```
+
+What it has done: `cat /var/log/station-guard.log`. Switch it off:
+`sudo systemctl disable --now station-guard.timer`. After changing the script
+in the repository, run the `sudo install` line again.
+
 ## Remote monitor
 
 See `monitor/README.md`.
